@@ -2,6 +2,7 @@
 using System.Collections;
 using System.IO;
 using BepInEx;
+using BepInEx.Bootstrap;
 using BepInEx.Configuration;
 using BepInEx.Logging;
 using HarmonyLib;
@@ -11,6 +12,7 @@ using UnityEngine.Networking;
 namespace CasualtiesNewAscent;
 
 [BepInPlugin(MyPluginInfo.PLUGIN_GUID, MyPluginInfo.PLUGIN_NAME, MyPluginInfo.PLUGIN_VERSION)]
+[BepInDependency(QolCompat.Guid, BepInDependency.DependencyFlags.SoftDependency)]
 public class Plugin : BaseUnityPlugin
 {
 	public const string ModGuid = MyPluginInfo.PLUGIN_GUID;
@@ -36,6 +38,12 @@ public class Plugin : BaseUnityPlugin
 
 		_harmony.PatchAll();
 
+		if (Chainloader.PluginInfos.ContainsKey(QolCompat.Guid))
+		{
+			if (!QolCompat.Patch(_harmony))
+				Logger.LogError($"QoL compat failed!");
+		}
+
 		Logger.LogInfo($"Plugin {ModName} is loaded!");
 	}
 
@@ -52,6 +60,11 @@ public class Plugin : BaseUnityPlugin
 	public static bool CheckIfNewLayer(int biomeDepth)
 	{
 		return biomeDepth is 13 or 14 or 15 or 16;
+	}
+
+	public static bool CheckIfLab(int biomeDepth)
+	{
+		return biomeDepth is 11;
 	}
 
 	private static IEnumerator LoadAudio()

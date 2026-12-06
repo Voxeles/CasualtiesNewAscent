@@ -56,8 +56,19 @@ public class AscentTimer : MonoBehaviour
 
         if (_timeLeft < 0)
         {
-            PlayerCamera.main.body.brainHealth = 0.0f;
-            _timerUi.enabled = false;
+            if (_timerUi.enabled)
+            {
+                _timerUi.enabled = false;
+                var src = MusicPatches._source;
+                if (src != null)
+                    src.pitch = 0.3f;
+            }
+            var body = PlayerCamera.main.body;
+            if (body != null)
+            {
+                body.radiationSickness += 0.5f * Time.deltaTime;
+                PlayerCamera.main.SetIrradiateIntensity(0.5f * 0.5f);
+            }
             return;
         }
 

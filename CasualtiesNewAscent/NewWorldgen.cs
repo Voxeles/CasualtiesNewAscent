@@ -1581,7 +1581,7 @@ public static class NewWorldgen
         bool randomFlip = false,
         WorldGeneration.PlaceCheckDelegate checkFunc = null,
         bool isTrap = false,
-        Vector2 dir = default(Vector2),
+        Vector2 dir = default,
         bool forceFlip = false)
     {
         float playerY = PlayerCamera.main.body.transform.position.y;
