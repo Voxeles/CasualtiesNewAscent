@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Reflection;
 using HarmonyLib;
 
 namespace CasualtiesNewAscent;
@@ -8,42 +7,49 @@ public static class QolCompat
 {
     public const string Guid = "org.bepinex.plugins.qol_unknown";
 
-    public static bool Patch(Harmony harmony)
+    public static void Patch(Harmony harmony)
     {
-        var type = AccessTools.TypeByName("QoL_Unknown.SeededRunPatcher");
-        if (type == null)
-            return false;
+        PatchMethod(harmony, "QoL_Unknown.SeededRunPatcher", "EnsurePlayerOnSolidGroundLikeVanilla",
+            prefix: nameof(DontEnsureOnSolidGroundInNewAscent));
 
-        var target = AccessTools.Method(type, "EnsurePlayerOnSolidGroundLikeVanilla");
-        if (target == null)
-            return false;
+        PatchMethod(harmony, "QoL_Unknown.MiscPatches", "Update_Postfix",
+            prefix: nameof(DontCloseSavePanelInNewAscent));
 
-        Patch(harmony, target, prefix: nameof(DontEnsureOnSolidGroundInNewAscent));
-
-        return true;
+        PatchMethod(harmony, "QoL_Unknown.LayerTransitionPatcher", "RegenerateWorld_Prefix",
+            prefix: nameof(DontSaveLayerTransitionInNewAscent));
     }
 
-    private static void Patch(Harmony harmony, MethodBase original, string prefix = null, string postfix = null, string transpiler = null, string finalizer = null, string ilmanipulator = null)
+    private static void PatchMethod(Harmony harmony, string typeName, string methodName, string prefix = null, string postfix = null, string transpiler = null, string finalizer = null, string ilmanipulator = null)
     {
-        try
-        {
-            harmony.Patch(original, Hm(prefix), Hm(postfix), Hm(transpiler), Hm(finalizer), Hm(ilmanipulator));
-        }
-        catch (Exception e)
-        {
-            Plugin.Logger.LogError($"Failed to patch {original.DeclaringType?.Name}.{original.Name}: {e}");
-        }
+        var type = AccessTools.TypeByName(typeName) ?? throw new Exception($"Could not find type {typeName}");
+        var target = AccessTools.Method(type, methodName) ?? throw new Exception($"Could not find method {typeName}.{methodName}");
+        harmony.Patch(target, Hm(prefix), Hm(postfix), Hm(transpiler), Hm(finalizer), Hm(ilmanipulator));
     }
 
     private static HarmonyMethod Hm(string name) => name == null ? null : new HarmonyMethod(typeof(QolCompat), name);
 
     public static bool DontEnsureOnSolidGroundInNewAscent()
     {
-        if (Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
+        if (WorldGeneration.world != null && Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
             return false; // Skip
         return true;
     }
 
-    // TODO: Check why ascent isn't proceeding to the next layer
+    public static bool DontCloseSavePanelInNewAscent()
+    {
+        if (WorldGeneration.world != null && Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
+            return false; // Skip
+        return true;
+    }
+
+    public static bool DontSaveLayerTransitionInNewAscent(ref bool __result)
+    {
+        if (WorldGeneration.world != null && Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
+        {
+            __result = true; // Let WorldGeneration.RegenerateWorld proceed to our prefix
+            return false; // Skip QoL's transition save
+        }
+        return true;
+    }
 }
 

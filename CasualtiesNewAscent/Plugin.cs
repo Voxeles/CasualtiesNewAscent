@@ -40,8 +40,14 @@ public class Plugin : BaseUnityPlugin
 
 		if (Chainloader.PluginInfos.ContainsKey(QolCompat.Guid))
 		{
-			if (!QolCompat.Patch(_harmony))
-				Logger.LogError($"QoL compat failed!");
+			try
+			{
+				QolCompat.Patch(_harmony);
+			}
+			catch (Exception e)
+			{
+				Logger.LogError($"QoL compat failed: {e}");
+			}
 		}
 
 		Logger.LogInfo($"Plugin {ModName} is loaded!");
