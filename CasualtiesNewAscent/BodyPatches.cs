@@ -61,13 +61,19 @@ public static class LimbImpactDamageReduce
     }
 }
 
-[HarmonyPatch(typeof(WorldGeneration), nameof(WorldGeneration.DamageBlock), typeof(Vector2Int), typeof(float), typeof(bool), typeof(bool), typeof(bool))]
-public static class DamageTilesMore
+[HarmonyPatch(typeof(Body), nameof(Body.Attack))]
+public static class DamageMoreWithCargo
 {
-    public static void Prefix(WorldGeneration __instance, ref float dmg)
+    public static void Prefix(Body __instance, AttackInfo atk)
     {
-        if (!Plugin.CheckIfNewLayer(__instance.biomeDepth))
+        if (!__instance.hasCargo)
             return;
-        dmg *= 2f;
+        // if (Plugin.CheckIfLab(WorldGeneration.world.biomeDepth))
+        //     return;
+        if (!__instance.conscious || __instance.attackCooldown > 0f)
+            return;
+
+        atk.damage *= 2f;
+        atk.structuralDamage *= 2f;
     }
 }
