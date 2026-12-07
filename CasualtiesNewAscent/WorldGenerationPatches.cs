@@ -387,6 +387,18 @@ public static class DisableLayerModifiers
     }
 }
 
+[HarmonyPatch(typeof(CrystalBehaviour), nameof(CrystalBehaviour.GetRandomEffect))]
+public static class DisableAnnoyingCrystals
+{
+    public static void Postfix(ref CrystalEffect __result)
+    {
+        if (!Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
+            return;
+        if (__result is CrystalEMP or CrystalElectric)
+            __result = CrystalBehaviour.GetRandomEffect();
+    }
+}
+
 [HarmonyPatch(typeof(WorldGeneration), nameof(WorldGeneration.InstantiateWorld))]
 public static class AddNewBackgrounds
 {
