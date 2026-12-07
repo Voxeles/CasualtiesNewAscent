@@ -417,6 +417,7 @@ public static class AddNewBackgrounds
 [HarmonyPatch(typeof(WorldGeneration), nameof(WorldGeneration.WorldGenerateTerrain))]
 public static class AddNewTerrain
 {
+    [HarmonyPriority(Priority.High)]
     public static void Postfix(WorldGeneration __instance, ref IEnumerator __result)
     {
         if (!Plugin.CheckIfNewLayer(__instance.biomeDepth))
@@ -446,13 +447,6 @@ public static class AddNewTerrain
 
             inst.UpdateWorld();
             yield return null;
-
-            NewWorldgen.EntitiesBiome8(inst);
-            yield return null;
-            NewWorldgen.EntitiesBiome7(inst);
-            yield return null;
-            NewWorldgen.EntitiesBiome6(inst);
-            yield return null;
         }
         else if (inst.biomeDepth == 14)
         {
@@ -471,13 +465,6 @@ public static class AddNewTerrain
             yield return null;
 
             inst.UpdateWorld();
-            yield return null;
-
-            NewWorldgen.EntitiesBiome5(inst);
-            yield return null;
-            NewWorldgen.EntitiesBiome4(inst);
-            yield return null;
-            NewWorldgen.EntitiesBiome3(inst);
             yield return null;
         }
         else if (inst.biomeDepth == 15)
@@ -498,13 +485,6 @@ public static class AddNewTerrain
 
             inst.UpdateWorld();
             yield return null;
-
-            NewWorldgen.EntitiesBiome2(inst);
-            yield return null;
-            NewWorldgen.EntitiesBiome1(inst);
-            yield return null;
-            NewWorldgen.EntitiesBiome0(inst);
-            yield return null;
         }
         else if (inst.biomeDepth == 16)
         {
@@ -518,7 +498,57 @@ public static class AddNewTerrain
 
             inst.UpdateWorld();
             yield return null;
+        }
+    }
+}
 
+[HarmonyPatch(typeof(WorldGeneration), nameof(WorldGeneration.WorldPlaceEntities))]
+public static class PlaceNewEntities
+{
+    [HarmonyPriority(Priority.High)]
+    public static void Postfix(WorldGeneration __instance, ref IEnumerator __result)
+    {
+        if (!Plugin.CheckIfNewLayer(__instance.biomeDepth))
+            return;
+        __result = PlaceNewEntitiesCoro(__instance, __result);
+    }
+
+    private static IEnumerator PlaceNewEntitiesCoro(WorldGeneration inst, IEnumerator original)
+    {
+        while (original.MoveNext())
+            yield return original.Current;
+
+        Plugin.Logger.LogMessage($"PLACING ENTITIES WITH {WorldGeneration.GetRunSettingFloat("basetrapdensity"):f2} * {WorldGeneration.world.trapRarityMultiplier}");
+
+        if (inst.biomeDepth == 13)
+        {
+            NewWorldgen.EntitiesBiome8(inst);
+            yield return null;
+            NewWorldgen.EntitiesBiome7(inst);
+            yield return null;
+            NewWorldgen.EntitiesBiome6(inst);
+            yield return null;
+        }
+        else if (inst.biomeDepth == 14)
+        {
+            NewWorldgen.EntitiesBiome5(inst);
+            yield return null;
+            NewWorldgen.EntitiesBiome4(inst);
+            yield return null;
+            NewWorldgen.EntitiesBiome3(inst);
+            yield return null;
+        }
+        else if (inst.biomeDepth == 15)
+        {
+            NewWorldgen.EntitiesBiome2(inst);
+            yield return null;
+            NewWorldgen.EntitiesBiome1(inst);
+            yield return null;
+            NewWorldgen.EntitiesBiome0(inst);
+            yield return null;
+        }
+        else if (inst.biomeDepth == 16)
+        {
             NewWorldgen.EntitiesBiome10(inst);
             yield return null;
         }

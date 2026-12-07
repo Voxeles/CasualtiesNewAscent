@@ -376,10 +376,10 @@ public static class NewWorldgen
 
     public static void EntitiesBiome7(WorldGeneration inst)
     {
-        DistributeEntities(inst, 1, (GameObject) UnityEngine.Resources.Load("animalcorpse"), 0.5f * inst.totalLootRarity, 0.25f * inst.totalLootRarity, checkFunc: (WorldGeneration.PlaceCheckDelegate) (pos => inst.GetBlock(pos) > (ushort) 0 && inst.GetBlock(pos + Vector2Int.right) > (ushort) 0 && inst.GetBlock(pos - Vector2Int.right) > (ushort) 0));
-        DistributeEntities(inst, 1, (GameObject) UnityEngine.Resources.Load("geyser"), 0.5f * inst.totalTrapRarity, 0.6f * inst.totalTrapRarity, 0.6f);
-        DistributeEntities(inst, 1, (GameObject) UnityEngine.Resources.Load("corpse"), 0.25f * inst.totalLootRarity, 0.32f * inst.totalLootRarity, checkFunc: (WorldGeneration.PlaceCheckDelegate) (pos => inst.GetBlock(pos) > (ushort) 0 && inst.GetBlock(pos + Vector2Int.right) > (ushort) 0 && inst.GetBlock(pos - Vector2Int.right) > (ushort) 0));
-        DistributeEntities(inst, 1, (GameObject) UnityEngine.Resources.Load("corecrystal"), 0.18f * inst.totalLootRarity, 0.2f * inst.totalLootRarity, 1.25f, randomFlip: true);
+        DistributeEntities(inst, 1, (GameObject)Resources.Load("animalcorpse"), 0.5f * inst.totalLootRarity, 0.25f * inst.totalLootRarity, checkFunc: (WorldGeneration.PlaceCheckDelegate) (pos => inst.GetBlock(pos) > (ushort) 0 && inst.GetBlock(pos + Vector2Int.right) > (ushort) 0 && inst.GetBlock(pos - Vector2Int.right) > (ushort) 0));
+        DistributeEntities(inst, 1, (GameObject)Resources.Load("geyser"), 0.5f * inst.totalTrapRarity, 0.6f * inst.totalTrapRarity, 0.6f);
+        DistributeEntities(inst, 1, (GameObject)Resources.Load("corpse"), 0.25f * inst.totalLootRarity, 0.32f * inst.totalLootRarity, checkFunc: (WorldGeneration.PlaceCheckDelegate) (pos => inst.GetBlock(pos) > (ushort) 0 && inst.GetBlock(pos + Vector2Int.right) > (ushort) 0 && inst.GetBlock(pos - Vector2Int.right) > (ushort) 0));
+        DistributeEntities(inst, 1, (GameObject)Resources.Load("corecrystal"), 0.18f * inst.totalLootRarity, 0.2f * inst.totalLootRarity, 1.25f, randomFlip: true);
     }
 
     public static void EntitiesBiome6(WorldGeneration inst)
@@ -407,36 +407,36 @@ public static class NewWorldgen
         DistributeEntities(inst, 2, (GameObject)Resources.Load("bananaplant"), 1.9f * inst.totalTrapRarity, 2f * inst.totalTrapRarity, 0.4f, 15f, 0.1f, randomFlip: true, checkFunc: pos => inst.isSoil(pos));
         DistributeEntities(inst, 2, (GameObject)Resources.Load("sawblade"), 0.5f * inst.totalTrapRarity, 0.6f * inst.totalTrapRarity, randomFlip: true, isTrap: true);
         DistributeEntities(inst, 2, (GameObject)Resources.Load("grabbershroom"), 0.5f * inst.totalTrapRarity, 0.6f * inst.totalTrapRarity, 1.8f, 10f, 0.2f, randomFlip: true, isTrap: true);
-              float num17 = (float) (inst.chunkWidth * inst.chunkHeight / 3f) * UnityEngine.Random.Range(3f, 4f);
-      for (int index = 0; (double) index < (double) num17; ++index)
-      {
-        Vector2 vector2_1 = new Vector2(UnityEngine.Random.Range((float) -inst.halfWidth, (float) inst.halfWidth), UnityEngine.Random.Range((float) inst.halfHeight * (1f/3f), (float) inst.halfHeight));
-        if (!(bool) (UnityEngine.Object) Physics2D.OverlapPoint(vector2_1, LayerMask.GetMask("Ground")))
+        float num17 = inst.chunkWidth * inst.chunkHeight / 3f * Random.Range(3f, 4f);
+        for (var index = 0; index < (double)num17; ++index)
         {
-          RaycastHit2D raycastHit2D5 = Physics2D.Raycast(vector2_1, Vector2.up, (float) (WorldGeneration.CHUNKSIZE * 4), LayerMask.GetMask("Ground"));
-          RaycastHit2D raycastHit2D6 = Physics2D.Raycast(vector2_1, Vector2.down, (float) (WorldGeneration.CHUNKSIZE * 4), LayerMask.GetMask("Ground"));
-          Vector2 vector2_2 = Vector2.Lerp(raycastHit2D5.point, raycastHit2D6.point, UnityEngine.Random.Range(0.2f, 0.9f));
-          if ((bool) raycastHit2D5 && (bool) raycastHit2D6 && (double) raycastHit2D6.point.y < (double) inst.halfHeight - 5.0)
-          {
-            Color color = Color.Lerp(Color.gray, Color.white, UnityEngine.Random.value);
-            GameObject gameObject5 = (GameObject) UnityEngine.Object.Instantiate(UnityEngine.Resources.Load("Special/mushroomropeend"), (Vector3) (vector2_2 + Vector2.down * 0.5f), Quaternion.identity);
-            GameObject gameObject6 = (GameObject) UnityEngine.Object.Instantiate(UnityEngine.Resources.Load("Special/mushroomrope"), (Vector3) ((raycastHit2D5.point + vector2_2) * 0.5f), Quaternion.identity);
-            gameObject6.GetComponent<SpriteRenderer>().size = new Vector2(2.5f, Mathf.Abs(raycastHit2D5.point.y - vector2_2.y));
-            gameObject6.GetComponent<SpriteRenderer>().color = color;
-            gameObject5.GetComponent<SpriteRenderer>().color = color;
-            gameObject6.GetComponent<SpriteRenderer>().flipX = (double) UnityEngine.Random.value > 0.5;
-            gameObject5.GetComponent<SpriteRenderer>().flipX = (double) UnityEngine.Random.value > 0.5;
-            float x = UnityEngine.Random.Range(0.5f, 1f);
-            gameObject5.transform.localScale = new Vector3(x, 1f);
-            gameObject6.transform.localScale = new Vector3(x, 1f);
-            float num18 = (float) ((1.0 - (double) x) * 16.0);
-            Climbable component = gameObject6.GetComponent<Climbable>();
-            component.points.Add(vector2_2);
-            component.points.Add(raycastHit2D5.point);
-            component.downwardsVelocity = num18;
-          }
+            var vector2_1 = new Vector2(Random.Range(-inst.halfWidth, inst.halfWidth), Random.Range(inst.halfHeight * (1f / 3f), inst.halfHeight));
+            if (!(bool)(Object)Physics2D.OverlapPoint(vector2_1, LayerMask.GetMask("Ground")))
+            {
+                RaycastHit2D raycastHit2D5 = Physics2D.Raycast(vector2_1, Vector2.up, WorldGeneration.CHUNKSIZE * 4, LayerMask.GetMask("Ground"));
+                RaycastHit2D raycastHit2D6 = Physics2D.Raycast(vector2_1, Vector2.down, WorldGeneration.CHUNKSIZE * 4, LayerMask.GetMask("Ground"));
+                Vector2 vector2_2 = Vector2.Lerp(raycastHit2D5.point, raycastHit2D6.point, Random.Range(0.2f, 0.9f));
+                if (raycastHit2D5 && raycastHit2D6 && raycastHit2D6.point.y < inst.halfHeight - 5.0)
+                {
+                    Color color = Color.Lerp(Color.gray, Color.white, Random.value);
+                    var gameObject5 = (GameObject)Object.Instantiate(Resources.Load("Special/mushroomropeend"), vector2_2 + Vector2.down * 0.5f, Quaternion.identity);
+                    var gameObject6 = (GameObject)Object.Instantiate(Resources.Load("Special/mushroomrope"), (raycastHit2D5.point + vector2_2) * 0.5f, Quaternion.identity);
+                    gameObject6.GetComponent<SpriteRenderer>().size = new Vector2(2.5f, Mathf.Abs(raycastHit2D5.point.y - vector2_2.y));
+                    gameObject6.GetComponent<SpriteRenderer>().color = color;
+                    gameObject5.GetComponent<SpriteRenderer>().color = color;
+                    gameObject6.GetComponent<SpriteRenderer>().flipX = Random.value > 0.5;
+                    gameObject5.GetComponent<SpriteRenderer>().flipX = Random.value > 0.5;
+                    float x = Random.Range(0.5f, 1f);
+                    gameObject5.transform.localScale = new Vector3(x, 1f);
+                    gameObject6.transform.localScale = new Vector3(x, 1f);
+                    var num18 = (float)((1.0 - x) * 16.0);
+                    var component = gameObject6.GetComponent<Climbable>();
+                    component.points.Add(vector2_2);
+                    component.points.Add(raycastHit2D5.point);
+                    component.downwardsVelocity = num18;
+                }
+            }
         }
-      }
     }
 
     public static IEnumerator GenerateBiome5(WorldGeneration inst)
