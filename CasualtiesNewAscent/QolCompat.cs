@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Collections;
+using System.Collections.Generic;
 using HarmonyLib;
 
 namespace CasualtiesNewAscent;
@@ -50,6 +52,29 @@ public static class QolCompat
             return false; // Skip QoL's transition save
         }
         return true;
+    }
+
+    // QoL wraps worldgen coroutines in a rng-preserving coro called SeededCoroutine
+    // Issue is that it doesn't support nested coroutines, so any patch that replaces a worldgen coroutine needs to be flattened into a single coro
+    public static IEnumerator FlattenCoro(IEnumerator root)
+    {
+        var stack = new Stack<IEnumerator>();
+        stack.Push(root);
+
+        while (stack.Count > 0)
+        {
+            var current = stack.Peek();
+            if (!current.MoveNext())
+            {
+                stack.Pop();
+                continue;
+            }
+
+            if (current.Current is IEnumerator nested)
+                stack.Push(nested);
+            else
+                yield return current.Current;
+        }
     }
 }
 

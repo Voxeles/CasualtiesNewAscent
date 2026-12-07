@@ -422,7 +422,7 @@ public static class AddNewTerrain
     {
         if (!Plugin.CheckIfNewLayer(__instance.biomeDepth))
             return;
-        __result = AddNewTerrainCoro(__instance, __result);
+        __result = QolCompat.FlattenCoro(AddNewTerrainCoro(__instance, __result));
     }
 
     private static IEnumerator AddNewTerrainCoro(WorldGeneration inst, IEnumerator original)
@@ -517,8 +517,6 @@ public static class PlaceNewEntities
     {
         while (original.MoveNext())
             yield return original.Current;
-
-        Plugin.Logger.LogMessage($"PLACING ENTITIES WITH {WorldGeneration.GetRunSettingFloat("basetrapdensity"):f2} * {WorldGeneration.world.trapRarityMultiplier}");
 
         if (inst.biomeDepth == 13)
         {
