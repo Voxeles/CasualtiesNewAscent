@@ -129,6 +129,27 @@ public static class RemoveBiomeDepthClamping
     }
 }
 
+[HarmonyPatch(typeof(SaveSystem), nameof(SaveSystem.SaveGame))]
+public static class RemoveSaveBiomeDepthClamping
+{
+    public static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
+    {
+        return new CodeMatcher(instructions)
+            .MatchForward(false,
+                new CodeMatch(i => i.IsLdloc()),
+                new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(SaveInfo), nameof(SaveInfo.biome))),
+                new CodeMatch(OpCodes.Ldsfld, AccessTools.Field(typeof(WorldGeneration), nameof(WorldGeneration.world))),
+                new CodeMatch(OpCodes.Ldfld, AccessTools.Field(typeof(WorldGeneration), nameof(WorldGeneration.amountOfLayers))),
+                new CodeMatch(OpCodes.Blt),
+                new CodeMatch(i => i.IsLdloc()),
+                new CodeMatch(OpCodes.Ldc_I4_1),
+                new CodeMatch(OpCodes.Stfld, AccessTools.Field(typeof(SaveInfo), nameof(SaveInfo.biome))))
+            .ThrowIfInvalid($"{nameof(RemoveSaveBiomeDepthClamping)}.{nameof(Transpiler)} - could not find a match!")
+            .RemoveInstructions(8)
+            .InstructionEnumeration();
+    }
+}
+
 [HarmonyPatch(typeof(WorldGeneration), nameof(WorldGeneration.Update))]
 public static class HandleAscentEndLayer
 {
