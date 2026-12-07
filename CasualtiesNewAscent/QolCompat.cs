@@ -12,13 +12,19 @@ public static class QolCompat
     public static void Patch(Harmony harmony)
     {
         PatchMethod(harmony, "QoL_Unknown.SeededRunPatcher", "EnsurePlayerOnSolidGroundLikeVanilla",
-            prefix: nameof(DontEnsureOnSolidGroundInNewAscent));
+            prefix: nameof(DontEnsureOnSolidGroundPrefix));
+
+        PatchMethod(harmony, "QoL_Unknown.SeededRunPatcher", "RemoveNearbyTrapsLikeVanilla",
+            prefix: nameof(DontRemoveTrapsPrefix));
 
         PatchMethod(harmony, "QoL_Unknown.MiscPatches", "Update_Postfix",
-            prefix: nameof(DontCloseSavePanelInNewAscent));
+            prefix: nameof(DontCloseSavePanelPrefix));
 
         PatchMethod(harmony, "QoL_Unknown.LayerTransitionPatcher", "RegenerateWorld_Prefix",
-            prefix: nameof(DontSaveLayerTransitionInNewAscent));
+            prefix: nameof(DontSaveLayerTransitionPrefix));
+
+        PatchMethod(harmony, "QoL_Unknown.LayerModifierPatcher", "ApplyLayerModifiers_Prefix",
+            prefix: nameof(DontApplyLayerModifiersPrefix));
     }
 
     private static void PatchMethod(Harmony harmony, string typeName, string methodName, string prefix = null, string postfix = null, string transpiler = null, string finalizer = null, string ilmanipulator = null)
@@ -30,26 +36,43 @@ public static class QolCompat
 
     private static HarmonyMethod Hm(string name) => name == null ? null : new HarmonyMethod(typeof(QolCompat), name);
 
-    public static bool DontEnsureOnSolidGroundInNewAscent()
+    public static bool DontEnsureOnSolidGroundPrefix()
     {
-        if (WorldGeneration.world != null && Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
+        if (Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
             return false; // Skip
         return true;
     }
 
-    public static bool DontCloseSavePanelInNewAscent()
+    public static bool DontRemoveTrapsPrefix()
     {
-        if (WorldGeneration.world != null && Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
-            return false; // Skip
+        if (Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
+            return false;
         return true;
     }
 
-    public static bool DontSaveLayerTransitionInNewAscent(ref bool __result)
+    public static bool DontCloseSavePanelPrefix()
     {
-        if (WorldGeneration.world != null && Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
+        if (Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
+            return false;
+        return true;
+    }
+
+    public static bool DontSaveLayerTransitionPrefix(ref bool __result)
+    {
+        if (Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
         {
             __result = true; // Let WorldGeneration.RegenerateWorld proceed to our prefix
             return false; // Skip QoL's transition save
+        }
+        return true;
+    }
+
+    public static bool DontApplyLayerModifiersPrefix(ref bool __result)
+    {
+        if (Plugin.CheckIfNewLayer(WorldGeneration.world.biomeDepth))
+        {
+            __result = false;
+            return false;
         }
         return true;
     }

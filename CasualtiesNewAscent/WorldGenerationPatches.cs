@@ -376,7 +376,6 @@ public static class FinishWorldGenerationPatch
 }
 
 [HarmonyPatch(typeof(WorldGeneration), nameof(WorldGeneration.ApplyLayerModifiers))]
-[HarmonyPriority(Priority.High)]
 public static class DisableLayerModifiers
 {
     public static bool Prefix()
@@ -550,5 +549,7 @@ public static class PlaceNewEntities
             NewWorldgen.EntitiesBiome10(inst);
             yield return null;
         }
+
+        NewWorldgen.RemoveNearbyTraps();
     }
 }

@@ -12,6 +12,39 @@ public static class NewWorldgen
 {
     private static double tileTimer = 0;
     private static readonly List<CrystalBehaviour> crystals = [];
+    private static readonly HashSet<string> TrapEntityIds =
+    [
+        "barbedwirefence",
+        "beartrap",
+        "coil",
+        "drillpod",
+        "grabberplant",
+        "grabbershroom",
+        "gunmine",
+        "jumppad",
+        "landmine",
+        "overgrowntick",
+        "radbarrel",
+        "shadecrawler",
+        "sidestabber",
+        "sidestabberflip",
+        "snowstrider",
+        "soundcannon",
+        "spentfuel",
+        "spikestabber",
+        "thornbackyoung",
+        "wallbiter",
+        "sawblade",
+        "bloodsuckerden",
+        "fan",
+        "turret",
+        "icestalactite",
+        "stalactite",
+        "lavageyser",
+        "laserdrone",
+        "geyser",
+        "piston",
+    ];
 
     public static void CreateBackground3(WorldGeneration inst)
     {
@@ -355,6 +388,7 @@ public static class NewWorldgen
 
     public static void EntitiesBiome8(WorldGeneration inst)
     {
+        inst.trapRarityMultiplier /= 2f; // Make it easier at start
         DistributeEntities(inst, 0, (GameObject)Resources.Load("animalcorpse"), 0.15f * inst.totalLootRarity, 0.2f * inst.totalLootRarity, checkFunc: (WorldGeneration.PlaceCheckDelegate)(pos => inst.GetBlock(pos) > (ushort)0 && inst.GetBlock(pos + Vector2Int.right) > (ushort)0 && inst.GetBlock(pos - Vector2Int.right) > (ushort)0));
         DistributeEntities(inst, 0, (GameObject)Resources.Load("sawblade"), 0.35f * inst.totalTrapRarity, 0.45f * inst.totalTrapRarity, randomFlip: true, isTrap: true);
         DistributeEntities(inst, 0, (GameObject)Resources.Load("beartrap"), 0.06f * inst.totalTrapRarity, 0.07f * inst.totalTrapRarity, 1f, isTrap: true);
@@ -362,7 +396,7 @@ public static class NewWorldgen
         DistributeEntities(inst, 0, (GameObject)Resources.Load("bloodsuckerden"), 0.5f * inst.totalTrapRarity, 0.55f * inst.totalTrapRarity, 8f, spawnYOffsetDeviation: 5f, isTrap: true);
         DistributeEntities(inst, 0, (GameObject)Resources.Load("pistonright"), 0.2f * inst.totalTrapRarity, 0.33f * inst.totalTrapRarity, 2f, isTrap: true, dir: Vector2.left);
         DistributeEntities(inst, 0, (GameObject)Resources.Load("pistonleft"), 0.2f * inst.totalTrapRarity, 0.33f * inst.totalTrapRarity, 2f, isTrap: true, dir: Vector2.right);
-        DistributeEntities(inst, 0, (GameObject)Resources.Load("laserdrone"), 0.225f * inst.totalTrapRarity, 0.25f * inst.totalTrapRarity, 2f, isTrap: true);
+        //DistributeEntities(inst, 0, (GameObject)Resources.Load("laserdrone"), 0.225f * inst.totalTrapRarity, 0.25f * inst.totalTrapRarity, 2f, isTrap: true);
         DistributeEntities(inst, 0, (GameObject)Resources.Load("stoneplant"), 0.2f, 0.3f, 1.9f, 10f, 0.1f, randomFlip: true);
         DistributeEntities(inst, 0, (GameObject)Resources.Load("lavalamp"), 2f, 2.25f, 1f, 10f, randomFlip: true, checkFunc: (WorldGeneration.PlaceCheckDelegate)(pos => inst.GetBlock(pos) == (ushort)36));
         DistributeEntities(inst, 0, (GameObject)Resources.Load("coldpuff"), 0.8f, 1f, 1f, 10f, randomFlip: true, checkFunc: (WorldGeneration.PlaceCheckDelegate)(pos => inst.GetBlock(pos) != (ushort)36));
@@ -372,6 +406,7 @@ public static class NewWorldgen
         DistributeEntities(inst, 0, (GameObject)Resources.Load("lavageyser"), 0.3f * inst.totalTrapRarity, 0.4f * inst.totalTrapRarity, 0.6f);
         DistributeEntities(inst, 0, (GameObject)Resources.Load("corpse"), 0.15f * inst.totalLootRarity, 0.2f * inst.totalLootRarity, checkFunc: (WorldGeneration.PlaceCheckDelegate)(pos => inst.GetBlock(pos) > (ushort)0 && inst.GetBlock(pos + Vector2Int.right) > (ushort)0 && inst.GetBlock(pos - Vector2Int.right) > (ushort)0));
         DistributeEntities(inst, 0, (GameObject)Resources.Load("fan"), 0.1f * inst.totalTrapRarity, 0.15f * inst.totalTrapRarity, 0.625f, isTrap: true);
+        inst.trapRarityMultiplier *= 2f;
     }
 
     public static void EntitiesBiome7(WorldGeneration inst)
@@ -1591,22 +1626,22 @@ public static class NewWorldgen
         switch (band)
         {
             case 0:
-                minY = -inst.height * 0.5f;
-                maxY = -inst.height * (1f / 3f);
+                minY = -inst.halfHeight;
+                maxY = -inst.halfHeight / 3f;
                 chanceDiv = 3f;
                 break;
             case 1:
-                minY = -inst.height * (1f / 3f);
-                maxY = inst.height * (1f / 3f);
+                minY = -inst.halfHeight / 3f;
+                maxY = inst.halfHeight / 3f;
                 chanceDiv = 3f;
                 break;
             case 2:
-                minY = inst.height * (1f / 3f);
-                maxY = inst.height * 0.5f;
+                minY = inst.halfHeight / 3f;
+                maxY = inst.halfHeight;
                 chanceDiv = 3f;
                 break;
             case 3:
-                minY = -inst.height * 0.5f;
+                minY = -inst.halfHeight;
                 maxY = 0f;
                 chanceDiv = 2f;
                 break;
@@ -1650,6 +1685,19 @@ public static class NewWorldgen
                         gameObject.transform.localScale = new Vector3(-1f, 1f, 1f);
                 }
             }
+        }
+    }
+
+    public static void RemoveNearbyTraps()
+    {
+        var pos = PlayerCamera.main.body.transform.position;
+        foreach (var ent in Object.FindObjectsByType<BuildingEntity>(FindObjectsSortMode.None))
+        {
+            if (!TrapEntityIds.Contains(ent.id))
+                continue;
+            if (Vector2.Distance(ent.transform.position, pos) > 32f)
+                continue;
+            Object.Destroy(ent.gameObject);
         }
     }
 }
