@@ -355,6 +355,7 @@ public static class FinishWorldGenerationPatch
 }
 
 [HarmonyPatch(typeof(WorldGeneration), nameof(WorldGeneration.ApplyLayerModifiers))]
+[HarmonyPriority(Priority.High)]
 public static class DisableLayerModifiers
 {
     public static bool Prefix()
